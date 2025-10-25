@@ -1,0 +1,129 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Import/Export Log Detail - {{ config.school_name }}{% endblock %}
+
+{% block page_title %}Import/Export Log Detail{% endblock %}
+{% block page_description %}Detailed view of import/export operation{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-{% if log.operation == 'import' %}download{% else %}upload{% endif %} me-2"></i>
+                    {{ log.operation|title }} Log #{{ log.id }}
+                </h5>
+                <a href="{% url 'core:import_export_logs' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Logs
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Operation Details</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Operation:</strong></td>
+                                <td>
+                                    <span class="badge bg-{% if log.operation == 'import' %}primary{% else %}success{% endif %}">
+                                        {{ log.operation|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Data Type:</strong></td>
+                                <td>{{ log.data_type|title }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td>
+                                    <span class="badge bg-{% if log.status == 'completed' %}success{% elif log.status == 'failed' %}danger{% else %}warning{% endif %}">
+                                        {{ log.status|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>File Name:</strong></td>
+                                <td>{{ log.file_name|default:"N/A" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Created By:</strong></td>
+                                <td>{{ log.created_by.username|default:"System" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Created At:</strong></td>
+                                <td>{{ log.created_at|date:"M d, Y H:i:s" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Completed At:</strong></td>
+                                <td>{{ log.completed_at|date:"M d, Y H:i:s"|default:"N/A" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Filter Settings</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Session:</strong></td>
+                                <td>{{ log.session_filter.name|default:"All Sessions" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Term:</strong></td>
+                                <td>{{ log.term_filter.name|default:"All Terms" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Class:</strong></td>
+                                <td>{{ log.class_filter.name|default:"All Classes" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Subject:</strong></td>
+                                <td>{{ log.subject_filter.name|default:"All Subjects" }}</td>
+                            </tr>
+                        </table>
+                        
+                        <h6 class="mt-4">Results</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Records Processed:</strong></td>
+                                <td>{{ log.processed_records|default:0 }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Records Success:</strong></td>
+                                <td class="text-success">{{ log.success_records|default:0 }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Records Failed:</strong></td>
+                                <td class="text-danger">{{ log.error_records|default:0 }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                {% if log.error_details %}
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h6>Error Details</h6>
+                        <div class="alert alert-danger">
+                            <pre>{{ log.error_details }}</pre>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if log.success_details %}
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h6>Success Details</h6>
+                        <div class="alert alert-success">
+                            <pre>{{ log.success_details }}</pre>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

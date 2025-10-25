@@ -1,0 +1,152 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Import/Export Logs - {{ config.school_name }}{% endblock %}
+
+{% block page_title %}Import/Export Logs{% endblock %}
+{% block page_description %}View all import and export operation logs{% endblock %}
+
+{% block admin_content %}
+<!-- Filter Controls -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter me-2"></i>
+                    Filter Logs
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" id="filterForm">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Operation</label>
+                                <select class="form-select" name="operation">
+                                    <option value="">All Operations</option>
+                                    <option value="import" {% if operation_filter == "import" %}selected{% endif %}>Import</option>
+                                    <option value="export" {% if operation_filter == "export" %}selected{% endif %}>Export</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Data Type</label>
+                                <select class="form-select" name="data_type">
+                                    <option value="">All Types</option>
+                                    <option value="students" {% if data_type_filter == "students" %}selected{% endif %}>Students</option>
+                                    <option value="subjects" {% if data_type_filter == "subjects" %}selected{% endif %}>Subjects</option>
+                                    <option value="results" {% if data_type_filter == "results" %}selected{% endif %}>Results</option>
+                                    <option value="exams" {% if data_type_filter == "exams" %}selected{% endif %}>Exams</option>
+                                    <option value="tests" {% if data_type_filter == "tests" %}selected{% endif %}>Tests</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" name="status">
+                                    <option value="">All Status</option>
+                                    <option value="completed" {% if status_filter == "completed" %}selected{% endif %}>Completed</option>
+                                    <option value="failed" {% if status_filter == "failed" %}selected{% endif %}>Failed</option>
+                                    <option value="in_progress" {% if status_filter == "in_progress" %}selected{% endif %}>In Progress</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search me-1"></i>
+                                        Filter
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logs Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Import/Export Logs
+                </h5>
+                <a href="{% url 'core:import_export_dashboard' %}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+            <div class="card-body">
+                {% if logs %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Operation</th>
+                                <th>Data Type</th>
+                                <th>Status</th>
+                                <th>File Name</th>
+                                <th>Records</th>
+                                <th>Created By</th>
+                                <th>Created At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>#{{ log.id }}</td>
+                                <td>
+                                    <span class="badge bg-{% if log.operation == 'import' %}primary{% else %}success{% endif %}">
+                                        {{ log.operation|title }}
+                                    </span>
+                                </td>
+                                <td>{{ log.data_type|title }}</td>
+                                <td>
+                                    <span class="badge bg-{% if log.status == 'completed' %}success{% elif log.status == 'failed' %}danger{% else %}warning{% endif %}">
+                                        {{ log.status|title }}
+                                    </span>
+                                </td>
+                                <td>{{ log.file_name|default:"N/A" }}</td>
+                                <td>
+                                    <small>
+                                        <span class="text-success">{{ log.success_records|default:0 }}</span> /
+                                        <span class="text-danger">{{ log.error_records|default:0 }}</span> /
+                                        <span class="text-muted">{{ log.processed_records|default:0 }}</span>
+                                    </small>
+                                </td>
+                                <td>{{ log.created_by.username|default:"System" }}</td>
+                                <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'core:import_export_log_detail' log.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No logs found</h5>
+                    <p class="text-muted">No import/export operations have been performed yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

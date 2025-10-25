@@ -1,0 +1,228 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Edit Uploaded Exam - {{ exam.name }} - {{ config.school_name }}{% endblock %}
+
+{% block page_title %}Edit Uploaded Exam{% endblock %}
+{% block page_description %}{{ exam.name }} - {{ exam.subject.name }}{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>
+                    Edit Uploaded Exam Questions
+                </h5>
+                <div>
+                    <a href="{% url 'core:preview_exam' exam.id %}" class="btn btn-info me-2">
+                        <i class="fas fa-eye me-2"></i>
+                        Preview
+                    </a>
+                    <a href="{% url 'core:edit_exam' exam.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Edit Exam
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if questions_data %}
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Instructions:</strong> You can edit questions, options, and select the correct answer for each question. 
+                        Changes will be saved when you click "Save Changes".
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">
+                                <i class="fas fa-list me-2"></i>
+                                Questions ({{ questions_data|length }} total)
+                            </h6>
+                        </div>
+                    </div>
+                    
+                    {% for item in questions_data %}
+                    <div class="card mb-4 border-left-primary">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0 text-primary">
+                                <i class="fas fa-question-circle me-2"></i>
+                                Question {{ item.question.question_number }}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <!-- Question Text -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Question Text</label>
+                                <textarea class="form-control" name="question_{{ item.question.id }}" rows="3" required>{{ item.question.text }}</textarea>
+                            </div>
+                            
+                            <!-- Options -->
+                            <div class="row">
+                                {% for option in item.options %}
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Option {{ option.letter }}</label>
+                                    <textarea class="form-control" name="option_{{ item.question.id }}_{{ option.letter }}" rows="2" required>{{ option.text }}</textarea>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <!-- Correct Answer -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Correct Answer
+                                </label>
+                                <select class="form-select" name="correct_{{ item.question.id }}" required>
+                                    {% for option in item.options %}
+                                    <option value="{{ option.letter }}" {% if option.letter == item.correct_letter %}selected{% endif %}>
+                                        {{ option.letter }}. {{ option.text|truncatechars:50 }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save me-2"></i>
+                                    Save Changes
+                                </button>
+                                <a href="{% url 'core:preview_exam' exam.id %}" class="btn btn-info">
+                                    <i class="fas fa-eye me-2"></i>
+                                    Preview Changes
+                                </a>
+                                <a href="{% url 'core:edit_exam' exam.id %}" class="btn btn-secondary">
+                                    <i class="fas fa-times me-2"></i>
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>No Questions Found!</strong> 
+                    This exam doesn't have any uploaded questions yet. Please upload questions first from the 
+                    <a href="{% url 'core:edit_exam' exam.id %}" class="alert-link">Edit Exam</a> page.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.border-left-primary {
+    border-left: 4px solid #4e73df !important;
+}
+
+.card-header.bg-light {
+    background-color: #f8f9fc !important;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.btn-success {
+    background-color: #1cc88a;
+    border-color: #1cc88a;
+}
+
+.btn-success:hover {
+    background-color: #17a673;
+    border-color: #17a673;
+}
+
+.text-primary {
+    color: #4e73df !important;
+}
+
+.text-success {
+    color: #1cc88a !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-resize textareas
+document.addEventListener('DOMContentLoaded', function() {
+    const textareas = document.querySelectorAll('textarea');
+    textareas.forEach(function(textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        
+        // Initial resize
+        textarea.style.height = 'auto';
+        textarea.style.height = (textarea.scrollHeight) + 'px';
+    });
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const textareas = document.querySelectorAll('textarea[required]');
+    let hasEmpty = false;
+    
+    textareas.forEach(function(textarea) {
+        if (!textarea.value.trim()) {
+            hasEmpty = true;
+            textarea.classList.add('is-invalid');
+        } else {
+            textarea.classList.remove('is-invalid');
+        }
+    });
+    
+    if (hasEmpty) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return false;
+    }
+    
+    // Show loading state
+    const submitBtn = document.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving...';
+    submitBtn.disabled = true;
+});
+
+// Update correct answer options when option text changes
+document.addEventListener('DOMContentLoaded', function() {
+    const optionTextareas = document.querySelectorAll('textarea[name^="option_"]');
+    
+    optionTextareas.forEach(function(textarea) {
+        textarea.addEventListener('input', function() {
+            const name = this.name;
+            const matches = name.match(/option_(\d+)_([ABCD])/);
+            if (matches) {
+                const questionId = matches[1];
+                const optionLetter = matches[2];
+                const correctSelect = document.querySelector(`select[name="correct_${questionId}"]`);
+                
+                if (correctSelect) {
+                    const option = correctSelect.querySelector(`option[value="${optionLetter}"]`);
+                    if (option) {
+                        const truncatedText = this.value.length > 50 ? this.value.substring(0, 50) + '...' : this.value;
+                        option.textContent = `${optionLetter}. ${truncatedText}`;
+                    }
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

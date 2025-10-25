@@ -1,0 +1,197 @@
+{% extends 'core/admin/base_admin.html' %}
+{% load static %}
+
+{% block title %}Manage Academic Sessions{% endblock %}
+
+{% block extra_css %}
+<style>
+    .session-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        background: #fff;
+    }
+    .current-session {
+        border-color: #28a745;
+        background-color: #f8fff9;
+    }
+    .session-header {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    .session-badge {
+        background: #28a745;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    .form-section {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar-alt"></i> Manage Academic Sessions</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createSessionModal">
+                    <i class="fas fa-plus"></i> Create New Session
+                </button>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Create Session Form -->
+            <div class="form-section">
+                <h4><i class="fas fa-plus-circle"></i> Create New Academic Session</h4>
+                <form method="post" class="row g-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="create">
+                    
+                    <div class="col-md-3">
+                        <label for="name" class="form-label">Session Name</label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="e.g., 2024/2025" required>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="start_date" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" required>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="end_date" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" required>
+                    </div>
+                    
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="form-check me-3">
+                            <input class="form-check-input" type="checkbox" id="is_current" name="is_current">
+                            <label class="form-check-label" for="is_current">
+                                Set as Current
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Create Session
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sessions List -->
+            <div class="row">
+                {% for session in sessions %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="session-card {% if session.is_current %}current-session{% endif %}">
+                            <div class="session-header">
+                                <h5 class="mb-0">{{ session.name }}</h5>
+                                {% if session.is_current %}
+                                    <span class="session-badge">CURRENT</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="session-details">
+                                <p class="mb-2">
+                                    <i class="fas fa-calendar-check text-success"></i>
+                                    <strong>Start:</strong> {{ session.start_date|date:"M d, Y" }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-calendar-times text-danger"></i>
+                                    <strong>End:</strong> {{ session.end_date|date:"M d, Y" }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-info-circle text-info"></i>
+                                    <strong>Status:</strong> 
+                                    {% if session.is_active %}
+                                        <span class="text-success">Active</span>
+                                    {% else %}
+                                        <span class="text-muted">Inactive</span>
+                                    {% endif %}
+                                </p>
+                                <p class="mb-3">
+                                    <i class="fas fa-clock text-warning"></i>
+                                    <strong>Created:</strong> {{ session.created_at|date:"M d, Y" }}
+                                </p>
+                            </div>
+
+                            <div class="session-actions">
+                                {% if not session.is_current %}
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="set_current">
+                                        <input type="hidden" name="session_id" value="{{ session.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" 
+                                                onclick="return confirm('Set {{ session.name }} as current session?')">
+                                            <i class="fas fa-check"></i> Set Current
+                                        </button>
+                                    </form>
+                                {% endif %}
+                                
+                                <a href="{% url 'core:manage_terms' %}" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-list"></i> View Terms
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="fas fa-info-circle fa-2x mb-3"></i>
+                            <h5>No Academic Sessions Found</h5>
+                            <p>Create your first academic session to get started.</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-generate session name based on start date
+    const startDateInput = document.getElementById('start_date');
+    const nameInput = document.getElementById('name');
+    
+    startDateInput.addEventListener('change', function() {
+        if (this.value && !nameInput.value) {
+            const year = new Date(this.value).getFullYear();
+            nameInput.value = `${year}/${year + 1}`;
+        }
+    });
+    
+    // Validate end date is after start date
+    const endDateInput = document.getElementById('end_date');
+    
+    function validateDates() {
+        if (startDateInput.value && endDateInput.value) {
+            if (new Date(endDateInput.value) <= new Date(startDateInput.value)) {
+                endDateInput.setCustomValidity('End date must be after start date');
+            } else {
+                endDateInput.setCustomValidity('');
+            }
+        }
+    }
+    
+    startDateInput.addEventListener('change', validateDates);
+    endDateInput.addEventListener('change', validateDates);
+});
+</script>
+{% endblock %}

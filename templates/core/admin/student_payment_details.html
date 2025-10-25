@@ -1,0 +1,287 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Payment Details - {{ student.name }} - {{ config.school_name }}{% endblock %}
+
+{% block page_title %}Payment Details{% endblock %}
+{% block page_description %}{{ student.name }} - {{ student.student_id }}{% endblock %}
+
+{% block admin_content %}
+{% csrf_token %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-money-bill me-2"></i>
+                    Payment Details
+                </h5>
+                <div>
+                    <a href="{% url 'core:finance_dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to Finance
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Student Information -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                 style="width: 60px; height: 60px;">
+                                <span class="text-white fw-bold fs-3">{{ student.name|first }}</span>
+                            </div>
+                            <div>
+                                <h4 class="mb-1">{{ student.name }}</h4>
+                                <p class="mb-0 text-muted">
+                                    <strong>Student ID:</strong> {{ student.student_id }} | 
+                                    <strong>Class:</strong> {{ student.current_class.name }}
+                                    {% if session and term %}
+                                    | <strong>Session:</strong> {{ session.name }} | 
+                                    <strong>Term:</strong> {{ term.name }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session and Term Selection -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Academic Session</label>
+                        <select class="form-select" id="sessionSelect" onchange="updatePaymentDetails()">
+                            <option value="">Select Session</option>
+                            {% for sess in sessions %}
+                            <option value="{{ sess.id }}" {% if session and sess.id == session.id %}selected{% endif %}>
+                                {{ sess.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Term</label>
+                        <select class="form-select" id="termSelect" onchange="updatePaymentDetails()">
+                            <option value="">Select Term</option>
+                            {% for t in terms %}
+                            <option value="{{ t.name }}" {% if term and t.name == term.name %}selected{% endif %}>
+                                {{ t.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-primary" onclick="updatePaymentDetails()">
+                            <i class="fas fa-search me-2"></i>
+                            Load Details
+                        </button>
+                    </div>
+                </div>
+
+                {% if session and term %}
+                <!-- Payment Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Total Due</h5>
+                                <h3 class="mb-0">{{ config.currency_symbol }}{{ total_due|floatformat:2 }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Total Paid</h5>
+                                <h3 class="mb-0">{{ config.currency_symbol }}{{ total_paid|floatformat:2 }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card {% if total_balance > 0 %}bg-warning{% else %}bg-success{% endif %} text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Balance</h5>
+                                <h3 class="mb-0">{{ config.currency_symbol }}{{ total_balance|floatformat:2 }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card {% if total_balance == 0 %}bg-success{% else %}bg-danger{% endif %} text-white">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">Status</h5>
+                                <h3 class="mb-0">
+                                    {% if total_balance == 0 %}
+                                    <i class="fas fa-check-circle"></i> Paid
+                                    {% else %}
+                                    <i class="fas fa-exclamation-triangle"></i> Unpaid
+                                    {% endif %}
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Details Table -->
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-list me-2"></i>
+                            Fee Breakdown
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Fee Type</th>
+                                        <th>Amount Due</th>
+                                        <th>Amount Paid</th>
+                                        <th>Balance</th>
+                                        <th>Status</th>
+                                        <th>Payment Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for detail in payment_details %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ detail.fee.name }}</strong>
+                                            {% if detail.fee.description %}
+                                            <br><small class="text-muted">{{ detail.fee.description }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ config.currency_symbol }}{{ detail.amount_due|floatformat:2 }}</td>
+                                        <td>{{ config.currency_symbol }}{{ detail.amount_paid|floatformat:2 }}</td>
+                                        <td>
+                                            {% if detail.balance > 0 %}
+                                            <span class="text-danger">{{ config.currency_symbol }}{{ detail.balance|floatformat:2 }}</span>
+                                            {% else %}
+                                            <span class="text-success">{{ config.currency_symbol }}0.00</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if detail.is_paid %}
+                                            <span class="badge bg-success">Paid</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">Unpaid</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if detail.payment_date %}
+                                            {{ detail.payment_date|date:"M d, Y" }}
+                                            {% else %}
+                                            <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                {% if not detail.is_paid %}
+                                                <button class="btn btn-sm btn-success" 
+                                                        onclick="markAsPaid({{ detail.fee.id }})">
+                                                    <i class="fas fa-check me-1"></i>
+                                                    Mark Paid
+                                                </button>
+                                                {% else %}
+                                                <button class="btn btn-sm btn-warning" 
+                                                        onclick="markAsUnpaid({{ detail.fee.id }})">
+                                                    <i class="fas fa-times me-1"></i>
+                                                    Mark Unpaid
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-muted">
+                                            No fee records found for this session and term.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Please select both session and term to view payment details.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updatePaymentDetails() {
+    const sessionId = document.getElementById('sessionSelect').value;
+    const term = document.getElementById('termSelect').value;
+    
+    if (sessionId && term) {
+        const url = new URL(window.location);
+        url.searchParams.set('session', sessionId);
+        url.searchParams.set('term', term);
+        window.location.href = url.toString();
+    }
+}
+
+function markAsPaid(feeId) {
+    updatePaymentStatus(feeId, 'paid');
+}
+
+function markAsUnpaid(feeId) {
+    updatePaymentStatus(feeId, 'unpaid');
+}
+
+function updatePaymentStatus(feeId, status) {
+    const sessionId = document.getElementById('sessionSelect').value;
+    const term = document.getElementById('termSelect').value;
+    
+    if (!sessionId || !term) {
+        alert('Please select both session and term');
+        return;
+    }
+    
+    const confirmMessage = `Mark this fee as ${status}?`;
+    
+    if (confirm(confirmMessage)) {
+        fetch('{% url "core:update_individual_payment" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                student_id: {{ student.id }},
+                fee_id: feeId,
+                status: status,
+                session_id: sessionId,
+                term: term
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                alert(`Success: ${data.message}`);
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error updating payment status: ' + error.message);
+        });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+id,student_id,name,date_admitted,profile_picture,password,is_active,deactivation_reason,created_at,class_admitted_to_id,current_class_id,address,date_joined,date_of_birth,email,gender,guardian_email,guardian_name,guardian_phone,phone
+82,STU2001,"Chioma Nwankwo",2024-11-11,"",student001,1,,"2025-10-23 02:07:15.047544",35,35,"60 Ibadan Street","2025-10-23 02:07:15.047359",,chioma.nwankwo@student.edu,,,,,08076691499
+83,STU2002,"Precious Aliyu",2025-07-07,"",student002,1,,"2025-10-23 02:07:15.054103",32,32,"98 Abuja Street","2025-10-23 02:07:15.054010",,precious.aliyu@student.edu,,,,,08026596100
+84,STU2003,"Sade Musa",2025-02-09,"",student003,1,,"2025-10-23 02:07:15.060237",32,32,"27 Port Harcourt Street","2025-10-23 02:07:15.060129",,sade.musa@student.edu,,,,,08077466701
+85,STU2004,"Ngozi Danjuma",2025-03-18,"",student004,1,,"2025-10-23 02:07:15.066264",31,31,"17 Kano Street","2025-10-23 02:07:15.066181",,ngozi.danjuma@student.edu,,,,,08077051492
+86,STU2005,"Adebayo Suleiman",2023-11-25,"",student005,1,,"2025-10-23 02:07:15.072632",32,32,"56 Abuja Street","2025-10-23 02:07:15.072552",,adebayo.suleiman@student.edu,,,,,08037631869
+87,STU2006,"Khadija Yusuf",2025-06-20,"",student006,1,,"2025-10-23 02:07:15.078526",31,31,"58 Ibadan Street","2025-10-23 02:07:15.078446",,khadija.yusuf@student.edu,,,,,08019511628
+88,STU2007,"Kemi Garba",2024-01-17,"",student007,1,,"2025-10-23 02:07:15.084831",34,34,"25 Kano Street","2025-10-23 02:07:15.084751",,kemi.garba@student.edu,,,,,08014529516
+89,STU2008,"Adebayo Bello",2025-02-28,"",student008,1,,"2025-10-23 02:07:15.090957",34,34,"22 Abuja Street","2025-10-23 02:07:15.090876",,adebayo.bello@student.edu,,,,,08086150401
+90,STU2009,"Emeka Adebayo",2025-07-24,"",student009,1,,"2025-10-23 02:07:15.096804",34,34,"62 Ibadan Street","2025-10-23 02:07:15.096724",,emeka.adebayo@student.edu,,,,,08085285563
+91,STU2010,"Adebayo Bello",2025-05-19,"",student010,1,,"2025-10-23 02:07:15.102783",35,35,"43 Abuja Street","2025-10-23 02:07:15.102701",,adebayo.bello@student.edu,,,,,08055788267
+92,STU2011,"Hassan Mohammed",2024-07-06,"",student011,1,,"2025-10-23 02:07:15.109202",35,35,"6 Kano Street","2025-10-23 02:07:15.109120",,hassan.mohammed@student.edu,,,,,08014028641
+93,STU2012,"Sade Chidi",2024-05-08,"",student012,1,,"2025-10-23 02:07:15.115343",33,33,"30 Port Harcourt Street","2025-10-23 02:07:15.115220",,sade.chidi@student.edu,,,,,08021224821
+94,STU2013,"Ngozi Chukwu",2025-04-13,"",student013,1,,"2025-10-23 02:07:15.121019",34,34,"93 Lagos Street","2025-10-23 02:07:15.120934",,ngozi.chukwu@student.edu,,,,,08082188519
+95,STU2014,"Ola Emeka",2024-08-14,"",student014,1,,"2025-10-23 02:07:15.126857",35,35,"22 Lagos Street","2025-10-23 02:07:15.126779",,ola.emeka@student.edu,,,,,08065509918
+96,STU2015,"Emeka Adebayo",2024-08-26,"",student015,1,,"2025-10-23 02:07:15.132703",34,34,"97 Ibadan Street","2025-10-23 02:07:15.132622",,emeka.adebayo@student.edu,,,,,08017719616
+97,STU2016,"Taiwo Musa",2024-12-02,"",student016,1,,"2025-10-23 02:07:15.138196",35,35,"34 Lagos Street","2025-10-23 02:07:15.138118",,taiwo.musa@student.edu,,,,,08065802798
+98,STU2017,"Chioma Emeka",2025-03-12,"",student017,1,,"2025-10-23 02:07:15.144146",36,36,"88 Port Harcourt Street","2025-10-23 02:07:15.144067",,chioma.emeka@student.edu,,,,,08097247340
+99,STU2018,"Tunde Usman",2024-01-30,"",student018,1,,"2025-10-23 02:07:15.150035",36,36,"39 Ibadan Street","2025-10-23 02:07:15.149944",,tunde.usman@student.edu,,,,,08031212786
+100,STU2019,"Precious Okafor",2025-06-03,"",student019,1,,"2025-10-23 02:07:15.156062",33,33,"21 Ibadan Street","2025-10-23 02:07:15.155975",,precious.okafor@student.edu,,,,,08030453094
+101,STU2020,"Kemi Yusuf",2025-03-10,"",student020,1,,"2025-10-23 02:07:15.161930",35,35,"53 Port Harcourt Street","2025-10-23 02:07:15.161852",,kemi.yusuf@student.edu,,,,,08068384403
+102,1234501991,"Yusuf Abdullahi ",2025-10-22,student_profiles/1000152640.jpg,"",1,,"2025-10-23 05:18:48.042117",32,35,,"2025-10-23 05:18:48.025302",,,,,,,

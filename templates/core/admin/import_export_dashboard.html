@@ -1,0 +1,297 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Import/Export - {{ config.school_name }}{% endblock %}
+
+{% block page_title %}Import/Export Management{% endblock %}
+{% block page_description %}Import and export data for sessions, terms, and various data types{% endblock %}
+
+{% block admin_content %}
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-exchange-alt me-2"></i>
+                    Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-upload me-2"></i>
+                            Import Data
+                        </h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a href="{% url 'core:import_data' 'students' %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="fas fa-user-graduate me-1"></i>
+                                    Students
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'core:import_data' 'classes' %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="fas fa-chalkboard me-1"></i>
+                                    Classes
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'core:import_data' 'subjects' %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="fas fa-book me-1"></i>
+                                    Subjects
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'core:import_data' 'results' %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="fas fa-chart-bar me-1"></i>
+                                    Results
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success mb-3">
+                            <i class="fas fa-download me-2"></i>
+                            Export Data
+                        </h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-success btn-sm w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-user-graduate me-1"></i>
+                                        Students
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="{% url 'core:export_data' 'students' %}">All Students</a></li>
+                                        {% for class in classes %}
+                                        <li><a class="dropdown-item" href="{% url 'core:export_data' 'students' %}?class={{ class.id }}">{{ class.name }}</a></li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'core:export_data' 'classes' %}" class="btn btn-outline-success btn-sm w-100">
+                                    <i class="fas fa-chalkboard me-1"></i>
+                                    Classes
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <a href="{% url 'core:export_data' 'subjects' %}" class="btn btn-outline-success btn-sm w-100">
+                                    <i class="fas fa-book me-1"></i>
+                                    Subjects
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-success btn-sm w-100 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-chart-bar me-1"></i>
+                                        Results
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="{% url 'core:export_data' 'results' %}">All Results</a></li>
+                                        {% for session in sessions %}
+                                        <li><a class="dropdown-item" href="{% url 'core:export_data' 'results' %}?session={{ session.id }}">{{ session.name }}</a></li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Session/Term Based Import/Export -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    Session/Term Based Operations
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-info mb-3">Import by Session/Term</h6>
+                        <form method="get" action="{% url 'core:import_data' 'results' %}">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <select class="form-select form-select-sm" name="session">
+                                        <option value="">Select Session</option>
+                                        {% for session in sessions %}
+                                        <option value="{{ session.id }}">{{ session.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <select class="form-select form-select-sm" name="term">
+                                        <option value="">Select Term</option>
+                                        {% for term in terms %}
+                                        <option value="{{ term.id }}">{{ term.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-info btn-sm w-100">
+                                        <i class="fas fa-upload me-1"></i>
+                                        Import Results
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-warning mb-3">Export by Session/Term</h6>
+                        <form method="get" action="{% url 'core:export_data' 'results' %}">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <select class="form-select form-select-sm" name="session">
+                                        <option value="">Select Session</option>
+                                        {% for session in sessions %}
+                                        <option value="{{ session.id }}">{{ session.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <select class="form-select form-select-sm" name="term">
+                                        <option value="">Select Term</option>
+                                        {% for term in terms %}
+                                        <option value="{{ term.id }}">{{ term.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-warning btn-sm w-100">
+                                        <i class="fas fa-download me-1"></i>
+                                        Export Results
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Operations -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Recent Operations
+                </h5>
+                <a href="{% url 'core:import_export_logs' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-list me-1"></i>
+                    View All Logs
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_logs %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Operation</th>
+                                <th>Data Type</th>
+                                <th>Status</th>
+                                <th>Records</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-{% if log.operation == 'import' %}primary{% else %}success{% endif %}">
+                                        <i class="fas fa-{% if log.operation == 'import' %}upload{% else %}download{% endif %} me-1"></i>
+                                        {{ log.operation|title }}
+                                    </span>
+                                </td>
+                                <td>{{ log.data_type|title }}</td>
+                                <td>
+                                    <span class="badge bg-{% if log.status == 'completed' %}success{% elif log.status == 'failed' %}danger{% elif log.status == 'processing' %}warning{% else %}secondary{% endif %}">
+                                        {{ log.status|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if log.status == 'completed' %}
+                                        <small class="text-success">{{ log.success_records }} success</small>
+                                        {% if log.error_records > 0 %}
+                                        <br><small class="text-danger">{{ log.error_records }} errors</small>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ log.processed_records }}/{{ log.total_records }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'core:import_export_log_detail' log.id %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <h6 class="text-muted">No Recent Operations</h6>
+                    <p class="text-muted">Start importing or exporting data to see operation history.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-question-circle me-2"></i>
+                    Import/Export Guidelines
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary">Import Guidelines</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Use CSV or Excel files (.csv, .xlsx, .xls)</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Ensure required columns are present</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Students: name, student_id (required)</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Classes: name (required)</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Subjects: name, code (required)</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Results: student_id, subject_code, score, assessment_type (required)</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success">Export Features</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Export all data or filter by session/term</li>
+                            <li><i class="fas fa-check text-success me-2"></i>CSV format for easy import into other systems</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Timestamped filenames for organization</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Complete operation logging</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Filter by class, subject, session, or term</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

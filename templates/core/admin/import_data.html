@@ -1,0 +1,258 @@
+{% extends 'core/admin/base_admin.html' %}
+
+{% block title %}Import {{ data_type_display }} - {{ config.school_name }}{% endblock %}
+
+{% block page_title %}Import {{ data_type_display }}{% endblock %}
+{% block page_description %}Upload and import {{ data_type_display|lower }} data from CSV or Excel files{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Import Form -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-upload me-2"></i>
+                    Upload {{ data_type_display }} File
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="importForm">
+                    {% csrf_token %}
+                    
+                    <!-- File Upload -->
+                    <div class="mb-4">
+                        <label for="import_file" class="form-label">Select File</label>
+                        <input type="file" class="form-control" id="import_file" name="import_file" 
+                               accept=".csv,.xlsx,.xls" required>
+                        <div class="form-text">
+                            Supported formats: CSV (.csv), Excel (.xlsx, .xls)
+                        </div>
+                    </div>
+                    
+                    <!-- Duplicate Handling -->
+                    <div class="mb-4">
+                        <label class="form-label">Duplicate Data Handling</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="duplicate_action" id="skip_duplicates" value="skip" checked>
+                            <label class="form-check-label" for="skip_duplicates">
+                                Skip existing records (recommended)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="duplicate_action" id="override_duplicates" value="override">
+                            <label class="form-check-label" for="override_duplicates">
+                                Override existing records
+                            </label>
+                        </div>
+                        <div class="form-text">
+                            Choose how to handle records that already exist in the system
+                        </div>
+                    </div>
+                    
+                    <!-- Filters (for results import) -->
+                    {% if data_type == 'results' %}
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="session" class="form-label">Session</label>
+                            <select class="form-select" id="session" name="session">
+                                <option value="">Select Session</option>
+                                {% for session in sessions %}
+                                <option value="{{ session.id }}">{{ session.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                Results will be associated with this session
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="term" class="form-label">Term</label>
+                            <select class="form-select" id="term" name="term">
+                                <option value="">Select Term</option>
+                                {% for term in terms %}
+                                <option value="{{ term.id }}">{{ term.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                Results will be associated with this term
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Additional Filters -->
+                    {% if data_type == 'students' %}
+                    <div class="mb-4">
+                        <label for="class" class="form-label">Default Class (Optional)</label>
+                        <select class="form-select" id="class" name="class">
+                            <option value="">No Default Class</option>
+                            {% for class in classes %}
+                            <option value="{{ class.id }}">{{ class.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">
+                            Students without a class_name column will be assigned to this class
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'core:import_export_dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-upload me-2"></i>
+                            Import {{ data_type_display }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- File Format Guide -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Required File Format
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if data_type == 'students' %}
+                <h6 class="text-primary">Students Import</h6>
+                <p><strong>Required Columns:</strong></p>
+                <ul class="list-unstyled">
+                    <li><code>name</code> - Student full name</li>
+                    <li><code>student_id</code> - Unique student ID</li>
+                </ul>
+                <p><strong>Optional Columns:</strong></p>
+                <ul class="list-unstyled">
+                    <li><code>class_name</code> - Class name</li>
+                    <li><code>email</code> - Email address</li>
+                    <li><code>phone</code> - Phone number</li>
+                    <li><code>address</code> - Home address</li>
+                </ul>
+                
+                {% elif data_type == 'classes' %}
+                <h6 class="text-primary">Classes Import</h6>
+                <p><strong>Required Columns:</strong></p>
+                <ul class="list-unstyled">
+                    <li><code>name</code> - Class name</li>
+                </ul>
+                <p><strong>Optional Columns:</strong></p>
+                <ul class="list-unstyled">
+                    <li><code>description</code> - Class description</li>
+                </ul>
+                
+                {% elif data_type == 'subjects' %}
+                <h6 class="text-primary">Subjects Import</h6>
+                <p><strong>Required Columns:</strong></p>
+                <ul class="list-unstyled">
+                    <li><code>name</code> - Subject name</li>
+                    <li><code>code</code> - Subject code</li>
+                </ul>
+                <p><strong>Optional Columns:</strong></p>
+                <ul class="list-unstyled">
+                    <li><code>description</code> - Subject description</li>
+                </ul>
+                
+                {% elif data_type == 'results' %}
+                <h6 class="text-primary">Results Import</h6>
+                <p><strong>Required Columns:</strong></p>
+                <ul class="list-unstyled">
+                    <li><code>student_id</code> - Student ID</li>
+                    <li><code>subject_code</code> - Subject code</li>
+                    <li><code>score</code> - Score (0-100)</li>
+                    <li><code>assessment_type</code> - exam/test/quiz</li>
+                </ul>
+                <p class="text-muted small">
+                    Grade will be calculated automatically based on score.
+                    Session and term will be set from the form above.
+                </p>
+                {% endif %}
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    <strong>Tip:</strong> Export existing data first to see the correct format.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sample Data -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-download me-2"></i>
+                    Sample Template
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Download a sample template to get started:</p>
+                <a href="#" class="btn btn-outline-primary btn-sm w-100" onclick="downloadTemplate('{{ data_type }}')">
+                    <i class="fas fa-download me-2"></i>
+                    Download {{ data_type_display }} Template
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('importForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('submitBtn');
+    const fileInput = document.getElementById('import_file');
+    
+    if (!fileInput.files.length) {
+        e.preventDefault();
+        alert('Please select a file to import.');
+        return;
+    }
+    
+    // Show loading state
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Importing...';
+    submitBtn.disabled = true;
+    
+    // Reset button state after 30 seconds as fallback
+    setTimeout(function() {
+        submitBtn.innerHTML = '<i class="fas fa-upload me-2"></i>Import Data';
+        submitBtn.disabled = false;
+    }, 30000);
+});
+
+function downloadTemplate(dataType) {
+    let csvContent = '';
+    
+    if (dataType === 'students') {
+        csvContent = 'name,student_id,class_name,email,phone,address\n';
+        csvContent += 'John Doe,STU001,JSS1,john@example.com,08012345678,123 Main St\n';
+        csvContent += 'Jane Smith,STU002,JSS1,jane@example.com,08087654321,456 Oak Ave\n';
+    } else if (dataType === 'classes') {
+        csvContent = 'name,description\n';
+        csvContent += 'JSS1,Junior Secondary School 1\n';
+        csvContent += 'JSS2,Junior Secondary School 2\n';
+    } else if (dataType === 'subjects') {
+        csvContent = 'name,code,description\n';
+        csvContent += 'Mathematics,MATH,Basic Mathematics\n';
+        csvContent += 'English Language,ENG,English Language and Literature\n';
+    } else if (dataType === 'results') {
+        csvContent = 'student_id,subject_code,score,assessment_type\n';
+        csvContent += 'STU001,MATH,85,exam\n';
+        csvContent += 'STU002,ENG,92,test\n';
+    }
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${dataType}_template.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}
